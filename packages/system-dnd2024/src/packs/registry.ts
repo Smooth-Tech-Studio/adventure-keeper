@@ -20,7 +20,12 @@ import type { WeaponDef } from "../weapons";
 import type { ArmorDef } from "../armors";
 import type { EquipmentPackDef, GearDef } from "../gear";
 import type { EquipmentRefKind } from "../equipment-options";
-import { PACK_CONTENT_KINDS, type ContentPack, type PackContentKind } from "./schema";
+import {
+  PACK_CONTENT_KINDS,
+  withAllContentKinds,
+  type ContentPack,
+  type PackContentKind,
+} from "./schema";
 import { pick } from "../locale";
 import {
   entryShadows,
@@ -419,7 +424,8 @@ function translateConverted(
  * Throws if two packs share an id — the namespacing relies on pack ids being
  * unique.
  */
-export function createContentOverlay(packs: readonly ContentPack[]): ContentOverlay {
+export function createContentOverlay(stored: readonly ContentPack[]): ContentOverlay {
+  const packs = stored.map(withAllContentKinds);
   const seen = new Set<string>();
   for (const pack of packs) {
     if (seen.has(pack.id)) {
@@ -491,7 +497,7 @@ export function createContentOverlay(packs: readonly ContentPack[]): ContentOver
  */
 export function mergeContentPacks(packs: readonly ContentPack[]): ContentPack[] {
   const merged = new Map<string, ContentPack>();
-  for (const pack of packs) {
+  for (const pack of packs.map(withAllContentKinds)) {
     const current = merged.get(pack.id);
     if (!current) {
       merged.set(pack.id, pack);

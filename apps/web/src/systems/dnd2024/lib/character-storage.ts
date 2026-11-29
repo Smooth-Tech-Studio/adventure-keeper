@@ -16,6 +16,7 @@ import {
   createContentOverlay,
   extractUsedContent,
   mergeContentPacks,
+  withAllContentKinds,
   type ChoicePick,
   type ContentPack,
 } from "@adventure-keeper/system-dnd2024";
@@ -62,7 +63,7 @@ export function dnd2024Derived(input: Dnd2024CharacterInput, level?: number) {
 /** The pack entries a set of sheets carries — to make them visible while those sheets are shown. */
 export function packContentOf(characters: readonly Character[]): ContentPack[] {
   return characters.flatMap((character) =>
-    character.system === "dnd2024" ? (character.packContent ?? []) : [],
+    character.system === "dnd2024" ? (character.packContent ?? []).map(withAllContentKinds) : [],
   );
 }
 
