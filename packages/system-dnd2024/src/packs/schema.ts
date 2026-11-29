@@ -720,3 +720,19 @@ export const contentPackSchema = z.object({
 export type ContentPack = z.infer<typeof contentPackSchema>;
 /** What a pack file may contain before defaults are applied. */
 export type ContentPackInput = z.input<typeof contentPackSchema>;
+
+/**
+ * `pack` with every content kind present. A pack stored before a kind existed
+ * (`weapons`, `classes`…) lacks it: Firestore reads are not run through the
+ * schema, so its defaults never filled it in. A missing kind reads as empty.
+ */
+export function withAllContentKinds(pack: ContentPack): ContentPack {
+  const content = (pack.content ?? {}) as Partial<ContentPack["content"]>;
+  if (PACK_CONTENT_KINDS.every((kind) => Array.isArray(content[kind]))) return pack;
+  return {
+    ...pack,
+    content: Object.fromEntries(
+      PACK_CONTENT_KINDS.map((kind) => [kind, Array.isArray(content[kind]) ? content[kind] : []]),
+    ) as ContentPack["content"],
+  };
+}

@@ -5,7 +5,7 @@
  */
 
 import { packEntryId, resolvePackRef } from "./registry";
-import { PACK_CONTENT_KINDS, type ContentPack } from "./schema";
+import { PACK_CONTENT_KINDS, withAllContentKinds, type ContentPack } from "./schema";
 import type { PackTranslations } from "./translations";
 
 /** The translations of the entries kept, nothing more — a sheet stays small. */
@@ -45,7 +45,7 @@ export function extractUsedContent(
   usedIds: Iterable<string>,
 ): ContentPack[] {
   const used = new Set(usedIds);
-  return packs.flatMap((pack) => {
+  return packs.map(withAllContentKinds).flatMap((pack) => {
     const keep = new Set<string>();
     const localFeats = new Set(pack.content.feats.map((f) => f.id));
     const localSpells = new Set(pack.content.spells.map((s) => s.id));
