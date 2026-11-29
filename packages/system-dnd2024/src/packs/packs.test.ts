@@ -156,6 +156,33 @@ describe("parseContentPack", () => {
   });
 });
 
+describe("packs stored before some content kinds existed", () => {
+  /** The pack as Firestore holds it when saved before these kinds existed. */
+  function legacyPack(): ContentPack {
+    const pack = clone(examplePack()) as unknown as { content: Record<string, unknown> };
+    const added = [
+      "classes",
+      "invocations",
+      "languages",
+      "weapons",
+      "armors",
+      "gear",
+      "equipmentPacks",
+    ];
+    for (const kind of added) delete pack.content[kind];
+    return pack as unknown as ContentPack;
+  }
+
+  it("still make an overlay, merge and extract", () => {
+    const overlay = createContentOverlay([legacyPack()]);
+    expect(overlay.species.has("brumes-du-nord:sylvain-des-brumes")).toBe(true);
+    expect(() => mergeContentPacks([legacyPack(), examplePack()])).not.toThrow();
+    expect(() => mergeContentPacks([examplePack(), legacyPack()])).not.toThrow();
+    const kept = extractUsedContent([legacyPack()], ["brumes-du-nord:sylvain-des-brumes"]);
+    expect(kept[0]?.content.weapons).toEqual([]);
+  });
+});
+
 describe("createContentOverlay", () => {
   const overlay = createContentOverlay([examplePack()]);
 

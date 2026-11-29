@@ -28,6 +28,7 @@ import {
   contentPackToJson,
   createContentOverlay,
   parseContentPackJson,
+  withAllContentKinds,
   type ContentOverlay,
   type ContentPack,
 } from "@adventure-keeper/system-dnd2024";
@@ -55,8 +56,14 @@ function entryCount(pack: ContentPack): number {
   return PACK_CONTENT_KINDS.reduce((sum, kind) => sum + pack.content[kind].length, 0);
 }
 
-const toPackDoc = (d: Parameters<typeof parseDoc>[1]) =>
-  parseDoc<ContentPackDoc>(contentPackDocSchema, d);
+const toPackDoc = (d: Parameters<typeof parseDoc>[1]) => {
+  const packDoc = parseDoc<ContentPackDoc>(contentPackDocSchema, d);
+  return { ...packDoc, pack: withAllContentKinds(packDoc.pack) };
+};
+const toCampaignPack = (d: Parameters<typeof parseDoc>[1]) => {
+  const copy = parseDoc<CampaignPack>(campaignPackSchema, d);
+  return { ...copy, pack: withAllContentKinds(copy.pack) };
+};
 
 // --- Library --------------------------------------------------------------------
 
@@ -301,7 +308,7 @@ export async function deactivatePackInCampaign(campaignId: string, packId: strin
 /** The packs allowed in a campaign, read once (the campaign file export). */
 export async function listCampaignPacks(campaignId: string): Promise<WithId<CampaignPack>[]> {
   const snapshot = await getDocs(campaignPacksRef(campaignId));
-  return snapshot.docs.map((d) => parseDoc<CampaignPack>(campaignPackSchema, d));
+  return snapshot.docs.map(toCampaignPack);
 }
 
 /** The packs allowed in a campaign, live. */
@@ -310,7 +317,7 @@ export function subscribeCampaignPacks(
   onChange: (packs: WithId<CampaignPack>[]) => void,
 ): () => void {
   return subscribeCollection<CampaignPack>(campaignPacksRef(campaignId), onChange, {
-    mapper: (d) => parseDoc<CampaignPack>(campaignPackSchema, d),
+    mapper: toCampaignPack,
   });
 }
 
